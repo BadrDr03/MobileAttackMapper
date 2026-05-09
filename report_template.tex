@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+
+\geometry{margin=1in}
+
+\definecolor{CyberGreen}{HTML}{00FF9C}
+\definecolor{CyberDark}{HTML}{06080F}
+\definecolor{CyberPanel}{HTML}{0B1220}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=CyberGreen,
+  urlcolor=CyberGreen,
+  citecolor=CyberGreen
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{CyberGreen!30},
+  backgroundcolor=\color{CyberPanel!20},
+  keywordstyle=\color{CyberGreen},
+  commentstyle=\color{CyberGreen!60},
+  stringstyle=\color{CyberGreen!80},
+}
+
+\title{\textbf{Mobile Application Static Security Report}\\\large Manifest Attack Surface \& Exported Component Analysis}
+\author{Analyst: \hspace{2em} \textit{[Name]} \\
+        Client: \hspace{2.8em} \textit{[Organization]} \\
+        Target: \hspace{2.6em} \textit{[APK / Package]}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report summarizes a static security assessment of an Android application, focusing on the manifest-defined attack surface (Activities, Services, and Broadcast Receivers), exported entry points, and permission-driven impact. The goal is to provide an actionable overview of externally reachable components and potential abuse paths for further validation.
+\end{abstract}
+
+\section{Methodology}
+\begin{itemize}
+  \item \textbf{Scope}: AndroidManifest.xml components (Activities, Services, Receivers) and declared permissions.
+  \item \textbf{Tooling}: Androguard-based manifest parsing with component and intent-filter extraction.
+  \item \textbf{Exported logic}:
+    \begin{itemize}
+      \item \texttt{android:exported=true} $\rightarrow$ exported
+      \item \texttt{android:exported=false} $\rightarrow$ not exported
+      \item missing \texttt{android:exported} $\rightarrow$ exported if an intent-filter is present (legacy effective behavior)
+    \end{itemize}
+  \item \textbf{Risk Score (0--100)}: weighted combination of exported surface ratio and sensitive permissions.
+\end{itemize}
+
+\section{Static Analysis Results}
+
+\subsection{Target Summary}
+\begin{itemize}
+  \item Package: \texttt{[com.example.app]}
+  \item Risk Score: \textbf{[0--100]\%}
+  \item Total Activities / Services / Receivers: \textbf{[A]} / \textbf{[S]} / \textbf{[R]}
+  \item Exported Components: \textbf{[E]}
+\end{itemize}
+
+\subsection{Attack Surface Overview}
+\begin{itemize}
+  \item Exported entry points represent components that may be reachable from other apps (implicit/explicit intents), depending on permissions and runtime checks.
+  \item Prioritize validation for exported components with no component-level permission and broad intent-filters.
+\end{itemize}
+
+\subsection{Exported Entry Points}
+\textit{Populate this section with findings from the tool output.}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{llll}
+\toprule
+\textbf{Type} & \textbf{Component} & \textbf{Exported Reason} & \textbf{Protection} \\
+\midrule
+Activity & \texttt{com.example.app.MainActivity} & explicit / implicit & none / permission \\
+Service & \texttt{com.example.app.SyncService} & explicit / implicit & none / permission \\
+Receiver & \texttt{com.example.app.BootReceiver} & explicit / implicit & none / permission \\
+\bottomrule
+\end{tabular}
+\caption{Exported components summary (example).}
+\end{table}
+
+\subsection{Sensitive Permissions}
+\textit{List declared sensitive permissions and discuss impact.}
+
+\begin{lstlisting}
+android.permission.CAMERA
+android.permission.RECORD_AUDIO
+android.permission.READ_SMS
+\end{lstlisting}
+
+\section{Conclusion}
+This static assessment identified exported components that expand the application's external attack surface. The highest-risk items are exported entry points with weak or absent protection and intent-filters that enable broad invocation. Next steps should include source review and runtime testing to validate reachable code paths, authentication/authorization checks, input validation, and component hardening (explicit \texttt{android:exported} declarations, permissions, and reduced intent-filter exposure).
+
+\end{document}
+

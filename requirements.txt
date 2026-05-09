@@ -1,0 +1,5 @@
+androguard
+streamlit
+mermaid-python
+plotly
+pandas
